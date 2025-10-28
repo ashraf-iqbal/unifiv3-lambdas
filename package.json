@@ -1,0 +1,38 @@
+{
+  "name": "ccmigrate-lambda",
+  "version": "1.0.0",
+  "description": "AWS Lambda function for migrating company content and data",
+  "main": "index.mjs",
+  "type": "module",
+  "scripts": {
+    "start": "node index.mjs",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test-db": "node -e \"import('./utils.mjs').then(m => m.executeSQL('SELECT 1 as test').then(r => console.log('DB OK:', r)).catch(e => console.error('DB Error:', e)))\"",
+    "test-s3": "node -e \"import('./utils.mjs').then(m => m.saveToS3('test/connection.txt', 'test').then(() => console.log('S3 OK')).catch(e => console.error('S3 Error:', e)))\"",
+    "build": "npm install --omit=dev",
+    "build-ci": "npm ci --omit=dev",
+    "package": "npm run build && rm -rf lambda_package && mkdir -p lambda_package && zip -r lambda_package/function.zip . -x .git/\\* .gitignore README.md test-local.mjs .npmrc lambda_package/\\* package-lock.json",
+    "package-dev": "rm -rf lambda_package && mkdir -p lambda_package && zip -r lambda_package/function.zip . -x node_modules/\\* .git/\\* .gitignore README.md test-local.mjs .npmrc lambda_package/\\* package-lock.json",
+    "deploy": "echo 'Creating AWS Lambda deployment package with dependencies...' && npm run package && echo 'function.zip created in lambda_package/ folder with node_modules included!'",
+    "deploy-aws": "npm run package && aws lambda update-function-code --function-name ccmigrate --zip-file fileb://lambda_package/function.zip",
+    "clean": "rm -rf lambda_package test-local.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-lambda": "^3.658.1",
+    "@aws-sdk/client-s3": "^3.658.1",
+    "mssql": "^11.0.1"
+  },
+  "devDependencies": {},
+  "keywords": [
+    "aws",
+    "lambda",
+    "migration",
+    "mssql",
+    "s3"
+  ],
+  "author": "",
+  "license": "ISC",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
